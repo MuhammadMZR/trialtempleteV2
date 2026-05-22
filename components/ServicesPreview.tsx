@@ -30,10 +30,10 @@ function ServiceCard({
     xOutput = ["0%", "0%"];
   } else if (enterStart === 0) {
     xRange = [0, enterEnd, 1];
-    xOutput = ["-100%", "0%", "0%"];
+    xOutput = ["100%", "0%", "0%"];
   } else {
     xRange = [0, enterStart, enterEnd, 1];
-    xOutput = ["-100%", "-100%", "0%", "0%"];
+    xOutput = ["100%", "100%", "0%", "0%"];
   }
   const x = useTransform(scrollYProgress, xRange, xOutput);
 
