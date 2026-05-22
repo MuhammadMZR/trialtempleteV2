@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import ServicesHero from "@/components/ServicesHero";
-import ServicesPreview from "@/components/ServicesPreview";
+import ServicesGrid from "@/components/ServicesGrid";
 import Button from "@/components/Button";
 
 export default function ServicesPage() {
@@ -41,7 +41,7 @@ export default function ServicesPage() {
       </section>
 
       {/* ── Services cards ── */}
-      <ServicesPreview />
+      <ServicesGrid />
     </div>
   );
 }
