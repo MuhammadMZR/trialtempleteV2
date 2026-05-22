@@ -22,19 +22,44 @@ function ServiceCard({
   const exitStart = index * step;
   const exitEnd = (index + 1) * step;
 
-  // Slide in from right to left
-  const xRange = [enterStart, enterEnd];
-  const xOutput = index === 0 ? ["0%", "0%"] : ["100%", "0%"];
+  // Ultra-robust full-spectrum mapping to prevent Framer Motion clamping bugs on specific browsers
+  const xRange = [
+    0, 
+    Math.max(0, enterStart - 0.0001), 
+    Math.max(0, enterStart), 
+    Math.min(1, enterEnd), 
+    Math.min(1, enterEnd + 0.0001), 
+    1
+  ];
+  // Slide in from the left (-100% to 0%)
+  const xOutput = index === 0 
+    ? ["0%", "0%", "0%", "0%", "0%", "0%"] 
+    : ["-100%", "-100%", "-100%", "0%", "0%", "0%"];
   const x = useTransform(scrollYProgress, xRange, xOutput);
 
   // Scale down when exiting
-  const scaleRange = [exitStart, exitEnd];
-  const scaleOutput = [1, 0.9];
+  const scaleRange = [
+    0, 
+    Math.max(0, exitStart - 0.0001), 
+    Math.max(0, exitStart), 
+    Math.min(1, exitEnd), 
+    Math.min(1, exitEnd + 0.0001), 
+    1
+  ];
+  const scaleOutput = [1, 1, 1, 0.9, 0.9, 0.9];
   const scale = useTransform(scrollYProgress, scaleRange, scaleOutput);
 
   // Fade to black overlay for depth
-  const overlayOpacityOutput = [0, 0.8];
-  const overlayOpacity = useTransform(scrollYProgress, scaleRange, overlayOpacityOutput);
+  const overlayOpacityRange = [
+    0, 
+    Math.max(0, exitStart - 0.0001), 
+    Math.max(0, exitStart), 
+    Math.min(1, exitEnd), 
+    Math.min(1, exitEnd + 0.0001), 
+    1
+  ];
+  const overlayOpacityOutput = [0, 0, 0, 0.8, 0.8, 0.8];
+  const overlayOpacity = useTransform(scrollYProgress, overlayOpacityRange, overlayOpacityOutput);
 
   // Dynamic pointer-events to prevent invisible off-screen cards from blocking clicks & hovers
   const pointerEvents = useTransform(scrollYProgress, (latest) => {
