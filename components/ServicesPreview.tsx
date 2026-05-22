@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform, MotionValue } from "framer-motion";
 import { services } from "@/lib/services-data";
@@ -117,34 +117,17 @@ function ServiceCard({
 
 export default function ServicesPreview() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [isMobile, setIsMobile] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    setIsMobile(window.matchMedia("(max-width: 1024px)").matches);
-  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"],
   });
 
-  if (!mounted) {
-    return (
-      <section className="relative bg-[#051A3D] py-24 min-h-[50vh]">
-        <div className="max-w-7xl mx-auto px-6 text-center">
-          <h2 className="text-2xl font-bold tracking-widest text-white uppercase leading-tight">
-            Visuals Built for Legal Impact
-          </h2>
-        </div>
-      </section>
-    );
-  }
-
-  if (isMobile) {
-    return (
-      <section className="relative bg-[#051A3D] py-24 md:py-32">
+  return (
+    <section ref={containerRef} className="relative h-auto lg:h-[600vh] bg-[#051A3D]">
+      
+      {/* MOBILE GRID VIEWPORT (width < 1024px) */}
+      <div className="lg:hidden relative bg-[#051A3D] py-24 md:py-32">
         {/* Title */}
         <div className="max-w-7xl mx-auto px-6 mb-16 md:mb-20 text-center">
           <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-widest text-white uppercase leading-tight">
@@ -199,13 +182,10 @@ export default function ServicesPreview() {
             </Link>
           ))}
         </div>
-      </section>
-    );
-  }
+      </div>
 
-  return (
-    <section ref={containerRef} className="relative h-[600vh] bg-[#051A3D]">
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col items-center justify-center pt-16 md:pt-24 pb-8 md:pb-12">
+      {/* DESKTOP DECK VIEWPORT (width >= 1024px) */}
+      <div className="hidden lg:flex sticky top-0 h-screen w-full overflow-hidden flex-col items-center justify-center pt-16 md:pt-24 pb-8 md:pb-12">
         
         {/* Title */}
         <div className="w-full z-40 flex flex-col items-center justify-center pointer-events-none px-6 mb-8 md:mb-12">
