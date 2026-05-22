@@ -22,43 +22,49 @@ function ServiceCard({
   const exitStart = index * step;
   const exitEnd = (index + 1) * step;
 
-  // Ultra-robust full-spectrum mapping to prevent Framer Motion clamping bugs on specific browsers
-  const xRange = [
-    0, 
-    Math.max(0, enterStart - 0.0001), 
-    Math.max(0, enterStart), 
-    Math.min(1, enterEnd), 
-    Math.min(1, enterEnd + 0.0001), 
-    1
-  ];
-  // Slide in from the left (-100% to 0%)
-  const xOutput = index === 0 
-    ? ["0%", "0%", "0%", "0%", "0%", "0%"] 
-    : ["-100%", "-100%", "-100%", "0%", "0%", "0%"];
+  // Monotonically strictly-increasing range mapping for Framer Motion to prevent duplicate key interpolation bugs
+  let xRange: number[];
+  let xOutput: string[];
+  if (index === 0) {
+    xRange = [0, 1];
+    xOutput = ["0%", "0%"];
+  } else if (enterStart === 0) {
+    xRange = [0, enterEnd, 1];
+    xOutput = ["-100%", "0%", "0%"];
+  } else {
+    xRange = [0, enterStart, enterEnd, 1];
+    xOutput = ["-100%", "-100%", "0%", "0%"];
+  }
   const x = useTransform(scrollYProgress, xRange, xOutput);
 
-  // Scale down when exiting
-  const scaleRange = [
-    0, 
-    Math.max(0, exitStart - 0.0001), 
-    Math.max(0, exitStart), 
-    Math.min(1, exitEnd), 
-    Math.min(1, exitEnd + 0.0001), 
-    1
-  ];
-  const scaleOutput = [1, 1, 1, 0.9, 0.9, 0.9];
+  // Strictly-increasing scale range
+  let scaleRange: number[];
+  let scaleOutput: number[];
+  if (index === total - 1) {
+    scaleRange = [0, 1];
+    scaleOutput = [1, 1];
+  } else if (exitStart === 0) {
+    scaleRange = [0, exitEnd, 1];
+    scaleOutput = [1, 0.9, 0.9];
+  } else {
+    scaleRange = [0, exitStart, exitEnd, 1];
+    scaleOutput = [1, 1, 0.9, 0.9];
+  }
   const scale = useTransform(scrollYProgress, scaleRange, scaleOutput);
 
-  // Fade to black overlay for depth
-  const overlayOpacityRange = [
-    0, 
-    Math.max(0, exitStart - 0.0001), 
-    Math.max(0, exitStart), 
-    Math.min(1, exitEnd), 
-    Math.min(1, exitEnd + 0.0001), 
-    1
-  ];
-  const overlayOpacityOutput = [0, 0, 0, 0.8, 0.8, 0.8];
+  // Strictly-increasing overlay opacity range
+  let overlayOpacityRange: number[];
+  let overlayOpacityOutput: number[];
+  if (index === total - 1) {
+    overlayOpacityRange = [0, 1];
+    overlayOpacityOutput = [0, 0];
+  } else if (exitStart === 0) {
+    overlayOpacityRange = [0, exitEnd, 1];
+    overlayOpacityOutput = [0, 0.8, 0.8];
+  } else {
+    overlayOpacityRange = [0, exitStart, exitEnd, 1];
+    overlayOpacityOutput = [0, 0, 0.8, 0.8];
+  }
   const overlayOpacity = useTransform(scrollYProgress, overlayOpacityRange, overlayOpacityOutput);
 
   // Dynamic pointer-events to prevent invisible off-screen cards from blocking clicks & hovers
